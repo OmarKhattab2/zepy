@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartHelm — Safety Monitoring Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="main-content">
+    
+    <!-- Header & Connection Controls -->
+    <header class="header">
+      <div class="header-titles">
+        <div class="brand">
+          <div class="brand-icon"><i class="fa-solid fa-helmet-safety"></i></div>
+          <h1>SmartHelm</h1>
+        </div>
+        <p>Real-Time Worker Safety & 3D Motion Tracking</p>
+      </div>
+      
+      <div class="header-actions">
+        <button id="btnDemo" class="btn btn-secondary"><i class="fa-solid fa-play"></i> Demo Mode</button>
+        <button id="btnUsb" class="btn btn-secondary"><i class="fa-solid fa-plug"></i> USB Connect</button>
+        <button id="btnWifi" class="btn btn-primary"><i class="fa-solid fa-wifi"></i> Wi-Fi Connect</button>
+        <button id="btnDisconnect" class="btn btn-danger" disabled><i class="fa-solid fa-stop"></i> Disconnect</button>
+      </div>
+    </header>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-item">Device: <strong class="text-cyan">Helmet 1</strong></div>
+      <div class="status-divider">|</div>
+      <div class="status-item">Worker: <strong>Worker #001</strong></div>
+      <div class="status-divider">|</div>
+      <div class="status-item">Status: <strong class="text-gray" id="connStatusText">WAITING</strong></div>
+      <div class="status-divider">|</div>
+      <div class="status-item">Last Update: <strong id="lastUpdate">—</strong></div>
+      
+      <div class="mode-tag" id="modeTag">OFFLINE</div>
+    </div>
+
+    <!-- Main Dashboard Grid (3 Columns) -->
+    <div class="dashboard-grid">
+      
+      <!-- COLUMN 1: Telemetry Cards -->
+      <div class="col-telemetry">
+        <div class="card">
+          <div class="card-header">
+            <i class="fa-solid fa-heart-pulse card-icon"></i>
+            <span>HEART RATE</span>
+          </div>
+          <div class="card-body">
+            <div class="big-value"><span id="hrValue">—</span> <span class="unit">BPM</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <i class="fa-solid fa-temperature-half card-icon"></i>
+            <span>ENV. TEMP</span>
+          </div>
+          <div class="card-body">
+            <div class="big-value"><span id="tempValue">—</span><span class="unit">°C</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <i class="fa-solid fa-person-falling card-icon"></i>
+            <span>FALL DETECTION</span>
+          </div>
+          <div class="card-body">
+            <div class="fall-status" id="fallStatus">
+              <i class="fa-solid fa-circle-notch fa-spin text-cyan"></i> Waiting
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <i class="fa-solid fa-helmet-safety card-icon"></i>
+            <span>HELMET STATUS</span>
+          </div>
+          <div class="card-body">
+            <div class="text-green font-bold mt-1"><span id="wornStatus">—</span></div>
+            <div class="sub-text">active/safety sensor OK</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <i class="fa-solid fa-battery-full card-icon"></i>
+            <span>BATTERY</span>
+          </div>
+          <div class="card-body flex-row align-center">
+            <div class="big-value"><span id="batteryValue">—</span><span class="unit">%</span></div>
+            <i class="fa-solid fa-battery-three-quarters text-green ml-auto" id="batteryIcon" style="font-size: 2rem; opacity: 0.2;"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMN 2: 3D Helmet Twin (Center Stage) -->
+      <div class="col-3d">
+        <div class="card card-3d">
+          <div class="card-header">
+            <i class="fa-solid fa-cube card-icon text-cyan"></i>
+            <span>LIVE 3D MOTION TWIN</span>
+            <span class="live-badge" id="syncBadge" style="display: none;">LIVE SYNC <i class="fa-solid fa-circle"></i></span>
+          </div>
+          
+          <div class="viewport-3d" id="helmetViewport3d">
+            <canvas id="helmet3dCanvas"></canvas>
+            
+            <div class="viewport-overlay">
+              <div class="rpy-pill"><span>Roll</span><strong id="rollValue">—</strong></div>
+              <div class="rpy-pill"><span>Pitch</span><strong id="pitchValue">—</strong></div>
+              <div class="rpy-pill"><span>Yaw</span><strong id="yawValue">—</strong></div>
+            </div>
+          </div>
+
+          <div class="modal-controls" style="background: transparent; border: none; padding: 1rem 0 0 0;">
+            <button class="btn btn-secondary" id="resetCalBtn"><i class="fa-solid fa-rotate-left"></i> Reset Calibration</button>
+            <button class="btn btn-primary" id="setNeutralBtn"><i class="fa-solid fa-crosshairs"></i> Set Neutral Position</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMN 3: AI & Map -->
+      <div class="col-ai">
+        <!-- Map -->
+        <div class="card map-card">
+          <div class="map-container">
+            <div class="map-background"></div>
+            <div class="map-marker" id="mapMarker" style="display: none;">
+              <div class="marker-pulse"></div>
+              <div class="marker-dot">H1</div>
+            </div>
+            <div class="map-overlay top-left">
+              Lat: 30.0444° N, Lon: 31.2537° E<br>
+              <span class="sub-text">Last GPS: <span id="gpsUpdate">—</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Safety Analysis -->
+        <div class="card ai-card">
+          <div class="card-header">
+            <span>AI Safety Analysis</span>
+          </div>
+          <div class="card-body">
+            <div class="ai-row">
+              <span>Current Risk Level: <strong id="riskLevelText" class="text-gray">UNKNOWN</strong></span>
+            </div>
+            <div class="risk-bar-container">
+              <div class="risk-bar-segment green"></div>
+              <div class="risk-bar-segment yellow"></div>
+              <div class="risk-bar-segment red"></div>
+              <div class="risk-bar-indicator" id="riskIndicator" style="left: 0%; display: none;"></div>
+            </div>
+
+            <div class="ai-details">
+              <div class="ai-detail-row">
+                <span>Fall/Impact Risk:</span>
+                <strong id="fallRiskText" class="text-gray">—</strong>
+              </div>
+              <div class="ai-detail-row">
+                <span>Worker Movement:</span>
+                <strong id="movementText" class="text-gray">—</strong>
+              </div>
+            </div>
+
+            <div class="event-log-title">Recent Event Log</div>
+            <div class="event-log" id="eventLog">
+              <div class="text-gray">No events yet...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

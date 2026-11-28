@@ -1,0 +1,195 @@
+:root {
+  --bg-main: #f4f7f9;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  
+  --primary: #0ea5e9;
+  --success: #22c55e;
+  --warning: #eab308;
+  --danger: #ef4444;
+  --gray: #94a3b8;
+  
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --radius-md: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Typography & Colors */
+.text-green { color: var(--success); }
+.text-cyan { color: var(--primary); }
+.text-gray { color: var(--gray); }
+.text-red { color: var(--danger); }
+.text-yellow { color: var(--warning); }
+.font-bold { font-weight: 600; }
+.ml-auto { margin-left: auto; }
+.mt-1 { margin-top: 0.25rem; }
+.flex-row { display: flex; }
+.align-center { align-items: center; }
+
+/* Main Content */
+.main-content { padding: 2rem; max-width: 1800px; margin: 0 auto; display: flex; flex-direction: column; height: 100vh; }
+
+/* Header & Actions */
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.brand { display: flex; align-items: center; gap: 0.75rem; }
+.brand-icon {
+  width: 40px; height: 40px; background: #e0f2fe; color: var(--primary);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+}
+.header-titles h1 { font-size: 1.5rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+.header-titles p { color: var(--text-muted); font-size: 0.875rem; margin-top: 0.2rem; }
+
+.header-actions { display: flex; gap: 0.5rem; }
+
+.btn {
+  padding: 0.6rem 1rem; border-radius: 8px; font-family: inherit; font-weight: 600;
+  cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.875rem; transition: all 0.2s;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #0284c7; }
+.btn-secondary { background: #fff; border: 1px solid var(--border); color: var(--text-main); }
+.btn-secondary:hover:not(:disabled) { background: #f1f5f9; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #dc2626; }
+
+/* Status Bar */
+.status-bar {
+  background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 1rem;
+  font-size: 0.875rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);
+}
+.status-divider { color: var(--border); }
+.mode-tag {
+  margin-left: auto; background: #f1f5f9; color: var(--text-muted);
+  padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em;
+}
+
+/* 3-Column Grid */
+.dashboard-grid { 
+  display: grid; 
+  grid-template-columns: 280px 1fr 350px; 
+  gap: 1.5rem; 
+  flex: 1; 
+  min-height: 0;
+}
+
+/* Col 1: Telemetry */
+.col-telemetry { display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; padding-right: 0.5rem; }
+
+/* Col 2: 3D Model */
+.col-3d { display: flex; flex-direction: column; }
+
+/* Col 3: AI & Map */
+.col-ai { display: flex; flex-direction: column; gap: 1rem; }
+
+/* Cards Base */
+.card {
+  background: var(--card-bg); border-radius: var(--radius-md); border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm); padding: 1.25rem; display: flex; flex-direction: column;
+}
+.card-header {
+  display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 700;
+  color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 0.75rem;
+}
+.card-icon { font-size: 1rem; }
+
+.big-value { font-size: 2.2rem; font-weight: 800; line-height: 1; color: var(--text-main); }
+.big-value .unit { font-size: 1rem; font-weight: 600; color: var(--text-muted); }
+.sub-text { font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; margin-top: 0.2rem; }
+
+.fall-status { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 700; color: var(--text-muted); }
+
+/* 3D Model Card */
+.card-3d { flex: 1; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.card-3d .card-header { padding: 1.25rem 1.25rem 0; margin-bottom: 1rem; border-bottom: none; }
+.live-badge { margin-left: auto; font-size: 0.7rem; color: var(--success); font-weight: 700; }
+
+.viewport-3d { 
+  flex: 1; 
+  width: 100%; 
+  background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%); 
+  position: relative; 
+  border-radius: 8px;
+  margin: 0 1.25rem;
+  overflow: hidden;
+}
+#helmet3dCanvas { width: 100%; height: 100%; display: block; }
+.viewport-overlay { position: absolute; bottom: 1rem; left: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.rpy-pill {
+  background: rgba(255,255,255,0.1); padding: 0.4rem 0.7rem; border-radius: 8px; color: #fff;
+  font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1);
+}
+.rpy-pill strong { font-variant-numeric: tabular-nums; color: var(--primary); }
+
+/* Map Card (Right Column) */
+.map-card { padding: 0; height: 220px; overflow: hidden; position: relative; }
+.map-container { position: relative; width: 100%; height: 100%; background: #e2e8f0; }
+.map-background {
+  width: 100%; height: 100%;
+  background-image: 
+    repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,0.6) 20px, rgba(255,255,255,0.6) 40px),
+    repeating-linear-gradient(-45deg, transparent, transparent 30px, rgba(255,255,255,0.4) 30px, rgba(255,255,255,0.4) 60px);
+  background-color: #f1f5f9;
+}
+.map-marker { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; }
+.marker-pulse {
+  width: 60px; height: 60px; background: rgba(14, 165, 233, 0.3); border-radius: 50%;
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); animation: pulse 2s infinite;
+}
+.marker-dot {
+  width: 24px; height: 24px; background: #0f172a; color: white; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700;
+  position: relative; z-index: 2; box-shadow: 0 0 0 4px #ffffff;
+}
+@keyframes pulse { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
+.map-overlay {
+  position: absolute; background: rgba(255, 255, 255, 0.9); padding: 0.5rem 0.75rem;
+  border-radius: 8px; font-size: 0.75rem; box-shadow: var(--shadow-sm); z-index: 10; top: 10px; left: 10px;
+}
+
+/* AI Analysis Card */
+.ai-card { flex: 1; }
+.ai-row { font-size: 0.875rem; margin-bottom: 0.75rem; font-weight: 600; }
+.risk-bar-container { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-bottom: 1.5rem; position: relative; }
+.risk-bar-segment { flex: 1; }
+.risk-bar-segment.green { background: #bbf7d0; }
+.risk-bar-segment.yellow { background: #fef08a; }
+.risk-bar-segment.red { background: #fecaca; }
+.risk-bar-indicator {
+  position: absolute; top: -3px; width: 16px; height: 16px; background: #ffffff;
+  border: 3px solid var(--primary); border-radius: 50%; transform: translateX(-50%);
+  transition: left 0.3s ease, border-color 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.ai-details { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+.ai-detail-row { display: flex; justify-content: space-between; font-size: 0.875rem; font-weight: 500; }
+.event-log-title { font-size: 0.875rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;}
+.event-log { font-size: 0.8rem; color: var(--text-main); display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; max-height: 120px; }
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .dashboard-grid { grid-template-columns: 240px 1fr; }
+  .col-ai { grid-column: 1 / -1; flex-direction: row; }
+  .map-card { flex: 1; height: auto; }
+  .ai-card { flex: 1; }
+}
+@media (max-width: 800px) {
+  .dashboard-grid { grid-template-columns: 1fr; height: auto; }
+  .col-telemetry { flex-direction: row; flex-wrap: wrap; }
+  .col-telemetry .card { flex: 1 1 45%; }
+  .col-ai { flex-direction: column; }
+  .header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .viewport-3d { height: 400px; }
+}
