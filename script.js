@@ -3,8 +3,8 @@
  * Features: Integrated 3D Viewport, USB, WebSocket, Demo Mode.
  */
 
-// ⚠️ REPLACE THIS URL WITH YOUR RENDER BACKEND URL
-const RENDER_BACKEND_URL = 'https://aegis-backend-xxxx.onrender.com';
+// ✅ YOUR RAILWAY BACKEND URL
+const RENDER_BACKEND_URL = 'https://backend-production-510bc35e.up.railway.app';
 
 (() => {
   'use strict';
@@ -239,6 +239,7 @@ const RENDER_BACKEND_URL = 'https://aegis-backend-xxxx.onrender.com';
   // ==========================================
   function connectWifi() {
     stopAllConnections();
+    // Converts https:// to wss:// automatically
     const url = RENDER_BACKEND_URL.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
     STATE.wsConnection = new WebSocket(url);
 
@@ -385,13 +386,9 @@ const RENDER_BACKEND_URL = 'https://aegis-backend-xxxx.onrender.com';
       
       // 1. Main Shell
       const shellGeo = new THREE.SphereGeometry(1.4, 64, 64, 0, Math.PI * 2, 0, Math.PI * 0.55);
-      // Scale it slightly to make it look more like a safety helmet (not a perfect ball)
       shellGeo.scale(1.0, 0.9, 1.1);
       const shellMat = new THREE.MeshStandardMaterial({ 
-        color: 0xf59e0b, // Safety Yellow
-        roughness: 0.4, 
-        metalness: 0.1,
-        envMapIntensity: 1.0
+        color: 0xf59e0b, roughness: 0.4, metalness: 0.1, envMapIntensity: 1.0
       });
       const shell = new THREE.Mesh(shellGeo, shellMat);
       shell.position.y = 0.5;
@@ -414,11 +411,11 @@ const RENDER_BACKEND_URL = 'https://aegis-backend-xxxx.onrender.com';
       band.position.y = 0.4;
       helmetGroup.add(band);
 
-      // 4. MPU6050 Sensor Board (Inside) to show orientation
+      // 4. MPU6050 Sensor Board
       const boardGeo = new THREE.BoxGeometry(0.3, 0.05, 0.3);
-      const boardMat = new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.5 }); // PCB Green
+      const boardMat = new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.5 });
       const sensorBoard = new THREE.Mesh(boardGeo, boardMat);
-      sensorBoard.position.set(0, 1.2, 0); // Top center inside
+      sensorBoard.position.set(0, 1.2, 0);
       
       const chipGeo = new THREE.BoxGeometry(0.1, 0.02, 0.1);
       const chipMat = new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.8, roughness: 0.2 });
@@ -428,16 +425,16 @@ const RENDER_BACKEND_URL = 'https://aegis-backend-xxxx.onrender.com';
       
       helmetGroup.add(sensorBoard);
 
-      // 5. MAX30102 Heart Rate Sensor (Forehead pad)
+      // 5. MAX30102
       const maxGeo = new THREE.BoxGeometry(0.15, 0.02, 0.15);
-      const maxMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 }); // Redish PCB
+      const maxMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 });
       const maxSensor = new THREE.Mesh(maxGeo, maxMat);
-      maxSensor.position.set(0, 0.5, 1.2); // Front forehead
+      maxSensor.position.set(0, 0.5, 1.2);
       helmetGroup.add(maxSensor);
 
       scene.add(helmetGroup);
 
-      // Ground plane for shadow
+      // Ground plane
       const planeGeo = new THREE.PlaneGeometry(10, 10);
       const planeMat = new THREE.ShadowMaterial({ opacity: 0.15 });
       const plane = new THREE.Mesh(planeGeo, planeMat);
@@ -446,7 +443,6 @@ const RENDER_BACKEND_URL = 'https://aegis-backend-xxxx.onrender.com';
       plane.receiveShadow = true;
       scene.add(plane);
 
-      // Controls
       if (typeof THREE.OrbitControls === 'function') {
         controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
@@ -464,35 +460,24 @@ const RENDER_BACKEND_URL = 'https://aegis-backend-xxxx.onrender.com';
     function animate() {
       requestAnimationFrame(animate);
       if (!ready) return;
-
-      if (helmetGroup) {
-        // Smooth interpolation (Slerp) for high accuracy and no jitter
-        helmetGroup.quaternion.slerp(targetQuat, 0.15);
-      }
+      if (helmetGroup) helmetGroup.quaternion.slerp(targetQuat, 0.15);
       if (controls) controls.update();
       renderer.render(scene, camera);
     }
 
     function update(data) {
       if (!ready) return;
-
-      // 1. Calculate Raw Quaternion from incoming data
       if (data.qw !== null && data.qx !== null) {
         rawQuat.set(data.qx, data.qy, data.qz, data.qw).normalize();
       } else if (data.roll !== null) {
         const d = Math.PI / 180;
-        // MPU6050 standard orientation: Roll(X), Pitch(Y), Yaw(Z) -> mapped to Three.js
         const e = new THREE.Euler(data.roll * d, data.pitch * d, data.yaw * d, 'XYZ');
         rawQuat.setFromEuler(e);
-      } else {
-        return;
-      }
+      } else { return; }
 
-      // 2. Apply Neutral Offset and Base Alignment
       const relQuat = neutralQuat.clone().invert().multiply(rawQuat).normalize();
       targetQuat.copy(baseRotation).multiply(relQuat).normalize();
 
-      // 3. Update Text Readouts
       if (data.roll !== null) el.rollValue.textContent = data.roll.toFixed(1) + '°';
       if (data.pitch !== null) el.pitchValue.textContent = data.pitch.toFixed(1) + '°';
       if (data.yaw !== null) el.yawValue.textContent = data.yaw.toFixed(1) + '°';
@@ -500,7 +485,6 @@ const RENDER_BACKEND_URL = 'https://aegis-backend-xxxx.onrender.com';
 
     function setNeutral() { if (ready) neutralQuat.copy(rawQuat); }
     function resetCal() { if (ready) neutralQuat.identity(); }
-
     function resize() {
       if (!ready) return;
       const w = el.viewport3d.clientWidth;
@@ -526,16 +510,9 @@ const RENDER_BACKEND_URL = 'https://aegis-backend-xxxx.onrender.com';
   el.setNeutralBtn.addEventListener('click', () => SmartHelm3D.setNeutral());
   el.resetCalBtn.addEventListener('click', () => SmartHelm3D.resetCal());
 
-  window.addEventListener('resize', () => {
-    SmartHelm3D.resize();
-  });
+  window.addEventListener('resize', () => SmartHelm3D.resize());
 
-  // Initialize
   updateConnectionUI();
-  
-  // Delay 3D init slightly to ensure CSS grid is fully rendered and dimensions are correct
-  setTimeout(() => {
-    SmartHelm3D.init();
-  }, 200);
+  setTimeout(() => { SmartHelm3D.init(); }, 200);
 
 })();
